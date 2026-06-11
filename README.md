@@ -7,7 +7,7 @@
 ## 第一步：安装依赖
 
 ```bash
-cd D:\projects\mcp-page-controller
+cd xiaozhi-action-web
 pip install -r requirements.txt
 ```
 
@@ -35,6 +35,7 @@ python mcp_pipe.py
 
 ```
 2026-06-09 - MCP_PIPE - INFO - [page-controller] Connecting to WebSocket server...
+2026-06-09 - PageController - INFO - [HTTP] 静态页面服务已启动: http://127.0.0.1:8080/demo/index.html
 2026-06-09 - PageController - INFO - [WS] WebSocket 服务已启动: ws://0.0.0.0:8765
 2026-06-09 - PageController - INFO - [MCP] PageController 服务已启动，等待 MCP 命令...
 ```
@@ -43,18 +44,9 @@ python mcp_pipe.py
 
 ## 第四步：打开前端页面
 
-用浏览器打开：
+浏览器直接访问 http://localhost:8080/demo/index.html
 
-```
-file:///D:/projects/mcp-page-controller/demo/index.html
-```
 
-或者用 Python 自带的 HTTP 服务器：
-
-```bash
-python -m http.server 8080
-# 浏览器访问 http://localhost:8080/demo/index.html
-```
 
 ---
 
@@ -71,8 +63,8 @@ python -m http.server 8080
 ## 项目结构
 
 ```
-mcp-page-controller/
-├── page_controller.py    # 核心服务（FastMCP + WebSocket服务端）
+xiaozhi-action-web/
+├── page_controller.py    # 核心服务（FastMCP + WebSocket + 静态页面服务）
 ├── mcp_pipe.py           # 管道（连接小智服务器）
 ├── .env                  # 小智 MCP 地址配置
 ├── mcp_config.json       # MCP 服务声明

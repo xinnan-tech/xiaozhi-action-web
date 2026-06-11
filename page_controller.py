@@ -1,8 +1,11 @@
 import asyncio
 import json
 import logging
+import os
 import sys
 import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 # Fix UTF-8 encoding for Windows console
@@ -18,6 +21,11 @@ logging.basicConfig(
 # WebSocket 服务端配置
 WS_HOST = "0.0.0.0"
 WS_PORT = 8765
+
+# 静态页面服务配置
+HTTP_HOST = "0.0.0.0"
+HTTP_PORT = int(os.environ.get("PAGE_HTTP_PORT", "8080"))
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 # 已连接的前端客户端列表（线程安全）
 ws_clients: set = set()
@@ -85,6 +93,31 @@ def start_ws_server():
     threading.Event().wait(0.5)
 
 
+def start_http_server():
+    """在后台守护线程中启动静态页面 HTTP 服务端"""
+
+    class StaticPageHandler(SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(PROJECT_ROOT), **kwargs)
+
+        def do_GET(self):
+            if self.path in ("/", ""):
+                self.path = "/demo/index.html"
+            return super().do_GET()
+
+        def log_message(self, format, *args):
+            logger.debug(f"[HTTP] {format % args}")
+
+    def _run():
+        httpd = ThreadingHTTPServer((HTTP_HOST, HTTP_PORT), StaticPageHandler)
+        logger.info(f"[HTTP] 静态页面服务已启动: http://127.0.0.1:{HTTP_PORT}/demo/index.html")
+        httpd.serve_forever()
+
+    thread = threading.Thread(target=_run, daemon=True)
+    thread.start()
+    threading.Event().wait(0.3)
+
+
 def ws_broadcast(message: dict):
     """线程安全的广播方法——从 MCP 工具线程调用"""
     if ws_loop is None:
@@ -122,6 +155,8 @@ def navigate(action: str, params: str = "{}") -> dict:
 
 
 if __name__ == "__main__":
+    # 先启动静态页面服务端
+    start_http_server()
     # 先启动 WebSocket 服务端
     start_ws_server()
     logger.info("[MCP] PageController 服务已启动，等待 MCP 命令...")
