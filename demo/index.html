@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #0a0e1a;
+            min-height: 100vh;
+            color: #e0e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff 0%, #4fc3f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 56px;
+            letter-spacing: 1px;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 560px;
+            width: 100%;
+        }
+        .card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(79, 195, 247, 0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .card .icon { font-size: 32px; margin-bottom: 12px; }
+        .card .title { font-size: 17px; font-weight: 500; color: rgba(255,255,255,0.9); }
+    </style>
+</head>
+<body>
+    <h1>首页</h1>
+    <p class="subtitle">MCP 页面控制 Demo</p>
+    <div class="cards">
+        <a href="list.html" class="card">
+            <div class="icon">📋</div>
+            <div class="title">列表页</div>
+        </a>
+        <a href="detail.html?id=1" class="card">
+            <div class="icon">🔍</div>
+            <div class="title">详情页</div>
+        </a>
+    </div>
+
+    <script src="js/ws-client.js"></script>
+    <script>
+        const wsClient = new WsClient();
+        wsClient
+            .onAction("go_home", () => { showToast("已在首页"); })
+            .onAction("open_list", () => { window.location.href = "list.html"; })
+            .onAction("open_detail", (data) => {
+                window.location.href = `detail.html?id=${data.item_id || "1"}`;
+            })
+            .connect();
+
+        function showToast(msg) {
+            const toast = document.createElement("div");
+            toast.textContent = msg;
+            toast.style.cssText = `
+                position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
+                background: rgba(79, 195, 247, 0.15); backdrop-filter: blur(20px);
+                border: 1px solid rgba(79, 195, 247, 0.3);
+                color: #b3e5fc; padding: 12px 32px;
+                border-radius: 12px; font-size: 14px; z-index: 9999;
+                animation: fadeInOut 2.5s forwards;
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        const style = document.createElement("style");
+        style.textContent = `@keyframes fadeInOut { 0%{opacity:0;transform:translateX(-50%) translateY(12px);} 15%{opacity:1;transform:translateX(-50%) translateY(0);} 80%{opacity:1;} 100%{opacity:0;} }`;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

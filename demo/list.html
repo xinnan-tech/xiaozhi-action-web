@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>列表页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #0a0e1a;
+            min-height: 100vh;
+            color: #e0e8f0;
+            padding: 60px 24px;
+        }
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 48px;
+            background: linear-gradient(135deg, #ffffff 0%, #7c4dff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .list {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s;
+        }
+        .item:hover {
+            transform: translateX(4px);
+            border-color: rgba(124, 77, 255, 0.3);
+        }
+        .item .num {
+            width: 36px; height: 36px;
+            background: rgba(124, 77, 255, 0.1);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: #b388ff;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .item .name {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .item .arrow { color: rgba(255,255,255,0.2); transition: all 0.3s; }
+        .item:hover .arrow { color: #7c4dff; transform: translateX(4px); }
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 32px;
+            color: rgba(255,255,255,0.3);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back:hover { color: rgba(255,255,255,0.6); }
+    </style>
+</head>
+<body>
+    <h1>列表页</h1>
+    <div class="list">
+        <a class="item" href="detail.html?id=1">
+            <div class="num">1</div>
+            <div class="name">项目 A</div>
+            <div class="arrow">→</div>
+        </a>
+        <a class="item" href="detail.html?id=2">
+            <div class="num">2</div>
+            <div class="name">项目 B</div>
+            <div class="arrow">→</div>
+        </a>
+        <a class="item" href="detail.html?id=3">
+            <div class="num">3</div>
+            <div class="name">项目 C</div>
+            <div class="arrow">→</div>
+        </a>
+    </div>
+    <a href="index.html" class="back">← 返回首页</a>
+
+    <script src="js/ws-client.js"></script>
+    <script>
+        const wsClient = new WsClient();
+        wsClient
+            .onAction("go_home", () => { window.location.href = "index.html"; })
+            .onAction("open_list", () => { showToast("已在列表页"); })
+            .onAction("open_detail", (data) => {
+                window.location.href = `detail.html?id=${data.item_id || "1"}`;
+            })
+            .connect();
+
+        function showToast(msg) {
+            const toast = document.createElement("div");
+            toast.textContent = msg;
+            toast.style.cssText = `
+                position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
+                background: rgba(124, 77, 255, 0.15); backdrop-filter: blur(20px);
+                border: 1px solid rgba(124, 77, 255, 0.3);
+                color: #b388ff; padding: 12px 32px;
+                border-radius: 12px; font-size: 14px; z-index: 9999;
+                animation: fadeInOut 2.5s forwards;
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        const style = document.createElement("style");
+        style.textContent = `@keyframes fadeInOut { 0%{opacity:0;transform:translateX(-50%) translateY(12px);} 15%{opacity:1;transform:translateX(-50%) translateY(0);} 80%{opacity:1;} 100%{opacity:0;} }`;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

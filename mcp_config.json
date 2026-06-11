@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "page-controller": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "page_controller"]
+    }
+  }
+}
